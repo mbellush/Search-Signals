@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Signals | Clarity in the Noise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Roboto', 'sans-serif'],
+                        display: ['Manrope', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: '#0A192F',     // Deep Navy (Trust)
+                        blurple: '#6366F1',  // Vibrant Purple/Blue (Accent)
+                        paper: '#ffffff',    // Stark White
+                        subtle: '#F8FAFC',   // Extremely light grey
+                        border: '#E2E8F0',   // Light border
+                    },
+                    backgroundImage: {
+                        'grid-paper': "linear-gradient(to right, #E2E8F0 1px, transparent 1px), linear-gradient(to bottom, #E2E8F0 1px, transparent 1px)",
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #ffffff;
+            color: #0A192F;
+            overflow-x: hidden;
+        }
+
+        /* Swiss Grid Background */
+        .bg-grid-system {
+            background-size: 60px 60px;
+            mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+        }
+
+        /* Typography Utilities */
+        .text-huge {
+            font-size: clamp(3rem, 6vw, 5.5rem);
+            line-height: 1;
+            letter-spacing: -0.03em;
+        }
+
+        /* Signal Line Animation */
+        .signal-track {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: #E2E8F0;
+            z-index: 0;
+            display: none;
+        }
+        @media (min-width: 1024px) {
+            .signal-track { display: block; }
+        }
+        
+        .signal-pulse {
+            position: absolute;
+            width: 3px;
+            height: 80px;
+            background: #6366F1;
+            left: -1px;
+            top: 0;
+            animation: moveSignal 4s ease-in-out infinite;
+            box-shadow: 0 0 15px #6366F1;
+            border-radius: 99px;
+        }
+
+        @keyframes moveSignal {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        .hover-lift {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+        }
+        .hover-lift:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.01);
+            border-color: #6366F1;
+        }
+        
+        /* Glassmorphism for Cards */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid #E2E8F0;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Background Grid -->
+    <div class="fixed inset-0 bg-grid-paper bg-grid-system pointer-events-none z-0 opacity-40"></div>
+
+    <!-- Gradient Blurs (Subtle) -->
+    <div class="fixed top-[-10%] right-[-5%] w-[600px] h-[600px] bg-blurple rounded-full mix-blend-multiply filter blur-[120px] opacity-5 pointer-events-none"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-white/90 backdrop-blur-md border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <!-- Logo: The Beacon (Option 2) -->
+            <a href="#" class="flex items-center gap-3 group">
+                <svg width="32" height="32" viewBox="0 0 64 64" fill="none" class="group-hover:rotate-90 transition-transform duration-500">
+                    <circle cx="32" cy="32" r="24" stroke="#0A192F" stroke-width="6"/>
+                    <circle cx="50" cy="14" r="8" fill="#6366F1" stroke="white" stroke-width="3"/>
+                    <line x1="32" y1="32" x2="46" y2="18" stroke="#0A192F" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+                <span class="text-xl font-display font-bold tracking-tight text-navy">
+                    Search<span class="text-blurple">Signals</span>
+                </span>
+            </a>
+            
+            <div class="hidden md:flex space-x-8 text-sm font-bold text-gray-500 tracking-wide uppercase">
+                <a href="#services" class="hover:text-navy transition-colors">Services</a>
+                <a href="#results" class="hover:text-navy transition-colors">Results</a>
+                <a href="#resources" class="hover:text-navy transition-colors">Resources</a>
+                <a href="#about" class="hover:text-navy transition-colors">About</a>
+                <a href="#contact" class="hover:text-navy transition-colors">Contact</a>
+            </div>
+
+            <a href="#contact" class="hidden md:inline-flex items-center justify-center px-6 py-2.5 text-sm font-bold text-white bg-navy hover:bg-blurple transition-colors rounded-sm shadow-md shadow-navy/10">
+                RFP
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative z-10 pt-32 pb-24 lg:pt-48 lg:pb-32 max-w-7xl mx-auto px-6 overflow-hidden lg:overflow-visible">
+        <div class="flex flex-col lg:flex-row items-center justify-between">
+            
+            <!-- Left: Content -->
+            <div class="w-full lg:w-1/2 flex flex-col items-start justify-center text-left relative z-20 mb-12 lg:mb-0">
+                <!-- Animated decorative line -->
+                <div class="w-24 h-1.5 bg-blurple mb-8"></div>
+
+                <h1 class="font-display font-extrabold text-navy text-huge mb-8 tracking-tighter">
+                    Own Your <span class="text-transparent bg-clip-text bg-gradient-to-r from-navy to-blurple">Visibility</span> <br>
+                    in the Age of AI.
+                </h1>
+                
+                <p class="text-xl md:text-2xl text-gray-500 font-light max-w-lg leading-relaxed mb-10">
+                    Cut through the algorithmic noise. We amplify your brand’s signal to ensure you are found, trusted, and chosen—whether the user asks a search bar or a chatbot.
+                </p>
+
+                <div class="flex flex-col sm:flex-row justify-start gap-4">
+                    <button class="px-8 py-4 bg-navy text-white text-lg font-bold rounded-sm hover:bg-blurple transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 group">
+                        Let's Talk
+                        <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right: Animation Widget -->
+            <div class="w-full lg:w-1/2 relative z-10 flex justify-center lg:justify-end">
+                <!-- SEARCH SIGNALS - HERO ANIMATION WIDGET -->
+                <!-- Style: Digital Topography with Scrolling Ticker -->
+                
+                <div id="search-signals-animation-container" style="width: 100%; height: 500px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                    <canvas id="topoCanvas" style="width: 100%; height: 100%; display: block;"></canvas>
+                </div>
+
+                <script>
+                (function() {
+                    const canvas = document.getElementById('topoCanvas');
+                    const ctx = canvas.getContext('2d');
+                    let width, height;
+                    let time = 0;
+                    let animationFrame;
+
+                    // --- CONFIGURATION ---
+                    const ANIMATION_SCALE = 14; // Controls size of grid cells
+                    const WAVE_HEIGHT = 20;     // Amplitude of the topography wave
+                    const SCROLL_SPEED = 72;    // Speed of ticker text
+                    const TICKER_TEXT = "THE LANDSCAPE IS SHIFTING  •  ADAPTING TO GENERATIVE AI  •  SECURING YOUR VISIBILITY  •  FUTURE-PROOFING YOUR ENTITY  •  ";
+                    const PRIMARY_COLOR = '#6366F1'; // Blurple
+                    const TICKER_COLOR = 'rgba(99, 102, 241, 0.7)'; // Blurple with opacity
+                    const TICKER_FONT = "600 9px 'Manrope', sans-serif";
+                    const VERTICAL_OFFSET = 120; // Moves the grid up to align with Header
+
+                    // --- RESIZE HANDLER ---
+                    function resize() {
+                        // Handle High DPI Displays (Retina)
+                        const dpr = window.devicePixelRatio || 1;
+                        // Get CSS size of container
+                        const rect = canvas.parentNode.getBoundingClientRect();
+                        
+                        // Set actual canvas size
+                        canvas.width = rect.width * dpr;
+                        canvas.height = rect.height * dpr;
+                        
+                        // Scale context to match
+                        ctx.scale(dpr, dpr);
+                        
+                        // Update logical width/height for drawing calculations
+                        width = rect.width;
+                        height = rect.height;
+                    }
+                    
+                    window.addEventListener('resize', resize);
+                    resize(); // Initial call
+
+                    // --- ANIMATION LOOP ---
+                    function animate() {
+                        ctx.clearRect(0, 0, width, height);
+                        time += 0.01;
+                        
+                        const centerX = width / 2;
+                        const centerY = height / 2;
+
+                        drawTopography(centerX, centerY);
+                        drawTicker(centerX, centerY);
+
+                        animationFrame = requestAnimationFrame(animate);
+                    }
+
+                    // --- DRAWING FUNCTIONS ---
+
+                    function drawTopography(cx, cy) {
+                        const rows = 15;
+                        const cols = 15;
+                        
+                        ctx.strokeStyle = PRIMARY_COLOR;
+                        ctx.lineWidth = 1;
+
+                        // Draw Rows
+                        for (let y = 0; y < rows; y++) {
+                            ctx.beginPath();
+                            for (let x = 0; x < cols; x++) {
+                                // Isometric projection
+                                const isoX = (x - y) * ANIMATION_SCALE;
+                                const isoY = (x + y) * ANIMATION_SCALE * 0.5;
+                                
+                                // Height animation logic
+                                const heightOffset = Math.sin(x * 0.5 + time) * Math.cos(y * 0.5 + time) * WAVE_HEIGHT;
+
+                                const plotX = cx + isoX;
+                                const plotY = cy + isoY - heightOffset - VERTICAL_OFFSET; 
+
+                                if (x === 0) ctx.moveTo(plotX, plotY);
+                                else ctx.lineTo(plotX, plotY);
+                            }
+                            ctx.stroke();
+                        }
+                        
+                        // Draw Columns (Cross lines)
+                         for (let x = 0; x < cols; x++) {
+                            ctx.beginPath();
+                            for (let y = 0; y < rows; y++) {
+                                const isoX = (x - y) * ANIMATION_SCALE;
+                                const isoY = (x + y) * ANIMATION_SCALE * 0.5;
+                                const heightOffset = Math.sin(x * 0.5 + time) * Math.cos(y * 0.5 + time) * WAVE_HEIGHT;
+                                
+                                const plotX = cx + isoX;
+                                const plotY = cy + isoY - heightOffset - VERTICAL_OFFSET;
+
+                                if (y === 0) ctx.moveTo(plotX, plotY);
+                                else ctx.lineTo(plotX, plotY);
+                            }
+                            ctx.stroke();
+                        }
+                    }
+
+                    function drawTicker(cx, cy) {
+                        ctx.save();
+                        ctx.font = TICKER_FONT;
+                        ctx.fillStyle = TICKER_COLOR;
+                        ctx.textAlign = "left";
+                        ctx.textBaseline = "middle";
+                        
+                        // 1. Define Clipping Mask (The "Monitor" area)
+                        const animWidth = 280; 
+                        const leftBound = cx - animWidth / 2;
+                        const rightBound = cx + animWidth / 2;
+                        const yPos = cy + 100 - VERTICAL_OFFSET + 120; // Position below grid
+
+                        ctx.beginPath();
+                        ctx.rect(leftBound, yPos - 15, animWidth, 30);
+                        ctx.clip(); // Mask applied here
+
+                        // 2. Calculate Scrolling Logic
+                        const textWidth = ctx.measureText(TICKER_TEXT).width;
+                        // The distance required for one full loop cycle
+                        const gap = 100; // Space between repeat
+                        const cycleWidth = textWidth + gap;
+                        
+                        // Calculate offset based on time and speed
+                        // Modulo ensures it loops forever
+                        let xOffset = (time * SCROLL_SPEED) % cycleWidth;
+                        
+                        // xPos starts at the right boundary and moves left
+                        let xPos = rightBound - xOffset;
+                        
+                        // 3. Draw Text
+                        // Draw first instance
+                        ctx.fillText(TICKER_TEXT, xPos, yPos);
+                        
+                        // Draw second instance (following behind) if necessary to fill the gap
+                        // If the first text has moved far enough left that a gap is forming on the right...
+                        if (xPos + textWidth + gap < rightBound) {
+                             ctx.fillText(TICKER_TEXT, xPos + cycleWidth, yPos);
+                        }
+                        
+                        ctx.restore();
+                    }
+
+                    // Start
+                    animate();
+
+                })();
+                </script>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- Services (Swiss Grid with Signal Line) -->
+    <section id="services" class="py-24 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 relative">
+            
+            <!-- Central Signal Line Graphic -->
+            <div class="signal-track">
+                <div class="signal-pulse"></div>
+            </div>
+
+            <div class="text-center mb-20 relative z-10">
+                <h2 class="text-4xl font-display font-extrabold text-navy mb-4">Clear Services. Tangible Results.</h2>
+                <p class="text-gray-500 max-w-2xl mx-auto">We don't sell "packages". We build systems that capture demand.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-24 gap-y-12 relative z-10">
+                
+                <!-- Service 1: SEO -->
+                <div class="group hover-lift p-8 glass-panel rounded-sm relative">
+                    <div class="absolute top-0 left-0 w-1 h-0 bg-navy group-hover:h-full transition-all duration-300"></div>
+                    <div class="flex items-start justify-between mb-4">
+                        <h3 class="text-2xl font-display font-bold text-navy">Search Engine Optimization</h3>
+                        <i data-lucide="search" class="w-6 h-6 text-gray-300 group-hover:text-blurple transition-colors"></i>
+                    </div>
+                    <p class="text-gray-500 leading-relaxed mb-6 font-light">
+                        We fix the technical foundation of your site so Google can read it, then we build the authority that pushes you to Page 1.
+                    </p>
+                    <div class="h-px w-full bg-gray-100 mb-6"></div>
+                    <ul class="text-sm font-medium text-gray-600 space-y-3">
+                        <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-blurple mr-2"></i> Local SEO Domination</li>
+                        <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-blurple mr-2"></i> Technical Site Health</li>
+                    </ul>
+                </div>
+
+                <!-- Service 2: GEO (Highlighted) -->
+                <div class="group hover-lift p-8 bg-navy text-white rounded-sm shadow-xl relative overflow-hidden">
+                    <!-- Abstract Decor -->
+                    <div class="absolute -right-10 -top-10 w-48 h-48 bg-blurple rounded-full blur-3xl opacity-30"></div>
+                    
+                    <div class="flex items-start justify-between mb-4 relative z-10">
+                        <h3 class="text-2xl font-display font-bold">GEO & AI Optimization</h3>
+                        <div class="bg-white/10 p-2 rounded-sm">
+                            <i data-lucide="bot" class="w-6 h-6 text-blurple"></i>
+                        </div>
+                    </div>
+                    <p class="text-gray-300 leading-relaxed mb-6 relative z-10 font-light">
+                        <strong>The New Standard.</strong> 40% of searches now happen on AI. We structure your data so ChatGPT and Gemini recommend <em>your</em> business.
+                    </p>
+                    <div class="h-px w-full bg-white/10 mb-6 relative z-10"></div>
+                    <div class="relative z-10 inline-flex items-center text-sm font-bold text-blurple hover:text-white transition-colors cursor-pointer">
+                        Future-Proof Your Brand <i data-lucide="arrow-right" class="w-4 h-4 ml-2"></i>
+                    </div>
+                </div>
+
+                <!-- Service 3: SEM -->
+                <div class="group hover-lift p-8 glass-panel rounded-sm relative">
+                    <div class="absolute top-0 left-0 w-1 h-0 bg-navy group-hover:h-full transition-all duration-300"></div>
+                    <div class="flex items-start justify-between mb-4">
+                        <h3 class="text-2xl font-display font-bold text-navy">Paid Media (SEM)</h3>
+                        <i data-lucide="target" class="w-6 h-6 text-gray-300 group-hover:text-blurple transition-colors"></i>
+                    </div>
+                    <p class="text-gray-500 leading-relaxed mb-6 font-light">
+                        Stop wasting budget on clicks that don't convert. We build high-intent campaigns that target customers ready to buy right now.
+                    </p>
+                     <div class="h-px w-full bg-gray-100 mb-6"></div>
+                    <ul class="text-sm font-medium text-gray-600 space-y-3">
+                        <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-blurple mr-2"></i> Google Ads Management</li>
+                        <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-blurple mr-2"></i> Precise Retargeting</li>
+                    </ul>
+                </div>
+
+                <!-- Service 4: Website Design -->
+                <div class="group hover-lift p-8 glass-panel rounded-sm relative">
+                    <div class="absolute top-0 left-0 w-1 h-0 bg-navy group-hover:h-full transition-all duration-300"></div>
+                    <div class="flex items-start justify-between mb-4">
+                        <h3 class="text-2xl font-display font-bold text-navy">Website Design</h3>
+                        <i data-lucide="layout" class="w-6 h-6 text-gray-300 group-hover:text-blurple transition-colors"></i>
+                    </div>
+                    <p class="text-gray-500 leading-relaxed mb-6 font-light">
+                        High-performance websites built to convert. We design pixel-perfect, responsive experiences that tell your brand story.
+                    </p>
+                     <div class="h-px w-full bg-gray-100 mb-6"></div>
+                    <ul class="text-sm font-medium text-gray-600 space-y-3">
+                        <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-blurple mr-2"></i> Responsive Design</li>
+                        <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-blurple mr-2"></i> User Experience (UX)</li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- The Problem/Solution (Split Layout) -->
+    <section class="relative z-10 border-t border-gray-200 bg-white">
+        <div class="grid grid-cols-1 md:grid-cols-2">
+            
+            <!-- Left: The Noise (Problem) -->
+            <div class="p-12 md:p-24 border-r border-gray-200 bg-subtle">
+                <div class="inline-block p-3 bg-gray-200 rounded-sm mb-6">
+                    <i data-lucide="cloud-fog" class="w-8 h-8 text-gray-500"></i>
+                </div>
+                <h2 class="text-3xl font-display font-bold text-gray-400 mb-4">The Noise</h2>
+                <p class="text-gray-500 text-lg leading-relaxed mb-6 font-light">
+                    "Algorithm updates", "canonical tags", "schema markup", "link juice". Most agencies hide behind complexity to justify fees, leaving you wondering where the money went.
+                </p>
+                <div class="inline-block px-3 py-1 bg-gray-200 text-gray-500 text-xs font-bold uppercase rounded-sm tracking-wider">Inefficient</div>
+            </div>
+
+            <!-- Right: The Clarity (Solution) -->
+            <div class="p-12 md:p-24 bg-white relative overflow-hidden group">
+                <!-- Hover Effect Background -->
+                <div class="absolute inset-0 bg-blurple/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                
+                <div class="inline-block p-3 bg-blurple/10 rounded-sm mb-6">
+                    <i data-lucide="zap" class="w-8 h-8 text-blurple"></i>
+                </div>
+                <h2 class="text-3xl font-display font-bold text-navy mb-4">The Clarity</h2>
+                <p class="text-gray-600 text-lg leading-relaxed mb-6 font-light">
+                    We translate signals into plain English. <strong>Traffic. Leads. Sales.</strong> We optimize your digital presence so customers find you, trust you, and buy from you.
+                </p>
+                <div class="inline-block px-3 py-1 bg-blurple/10 text-blurple text-xs font-bold uppercase rounded-sm tracking-wider">Optimized</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section id="contact" class="py-24 bg-subtle border-t border-gray-200">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <h2 class="text-4xl md:text-5xl font-display font-extrabold text-navy mb-8">
+                Ready to cut through the noise?
+            </h2>
+            <p class="text-xl text-gray-500 mb-10 max-w-2xl mx-auto font-light">
+                Get a free "Signal Check" audit. We'll show you exactly where you're invisible and how to fix it—no jargon, just facts.
+            </p>
+            <form class="max-w-md mx-auto flex flex-col gap-4">
+                <input type="email" placeholder="Enter your business website..." class="w-full px-6 py-4 bg-white border border-gray-300 text-gray-900 rounded-sm focus:outline-none focus:border-blurple focus:ring-1 focus:ring-blurple transition-all shadow-sm">
+                <button type="button" class="w-full px-8 py-4 bg-navy text-white font-bold rounded-sm hover:bg-blurple transition-colors shadow-lg hover:shadow-xl hover:-translate-y-1 transform duration-200">
+                    Analyze My Signals
+                </button>
+            </form>
+            <div class="mt-8 flex items-center justify-center gap-6 text-sm text-gray-400">
+                <span class="flex items-center"><i data-lucide="check-circle" class="w-4 h-4 mr-2"></i> No commitment</span>
+                <span class="flex items-center"><i data-lucide="check-circle" class="w-4 h-4 mr-2"></i> 100% Free</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-navy rounded-t-[4rem] mt-24 pt-24 pb-10 text-white relative z-20 shadow-[0_-10px_40px_rgba(0,0,0,0.1)]">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+                <div class="col-span-1 md:col-span-1">
+                    <a href="#" class="flex items-center gap-2 mb-6 group">
+                        <svg width="24" height="24" viewBox="0 0 64 64" fill="none">
+                            <circle cx="32" cy="32" r="24" stroke="white" stroke-width="6"/>
+                            <circle cx="50" cy="14" r="8" fill="#6366F1" stroke="#0A192F" stroke-width="3"/>
+                            <line x1="32" y1="32" x2="46" y2="18" stroke="white" stroke-width="4" stroke-linecap="round"/>
+                        </svg>
+                        <span class="text-lg font-display font-bold text-white">SearchSignals</span>
+                    </a>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Clarity, precision, and performance for modern businesses.
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="font-display font-bold text-white mb-4">Services</h4>
+                    <ul class="space-y-3 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-blurple transition-colors">SEO Audit</a></li>
+                        <li><a href="#" class="hover:text-blurple transition-colors">GEO Strategy</a></li>
+                        <li><a href="#" class="hover:text-blurple transition-colors">PPC Management</a></li>
+                        <li><a href="#" class="hover:text-blurple transition-colors">Website Design</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-display font-bold text-white mb-4">Company</h4>
+                    <ul class="space-y-3 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-blurple transition-colors">About Us</a></li>
+                        <li><a href="#" class="hover:text-blurple transition-colors">Case Studies</a></li>
+                        <li><a href="#" class="hover:text-blurple transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-display font-bold text-white mb-4">Contact</h4>
+                    <p class="text-sm text-gray-400 mb-2">hello@searchsignals.ai</p>
+                    <p class="text-sm text-gray-400">1-800-SIGNALS</p>
+                </div>
+            </div>
+            
+            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-gray-400">
+                <p>&copy; 2024 Search Signals Agency.</p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
